@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (function () {
+            const saved = localStorage.getItem('theme');
+            const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+            const theme = saved || (prefersLight ? 'light' : 'dark');
+            document.documentElement.setAttribute('data-bs-theme', theme);
+        })();
+    </script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        crossorigin="anonymous">
+    <style>
+        @media (max-width: 767.98px) {
+            .col-obs { display: none; }
+            .product-row { cursor: pointer; }
+            .product-row:hover { background-color: rgba(127, 127, 127, 0.08); }
+            .product-row.expanded { background-color: rgba(127, 127, 127, 0.12); }
+            .obs-expand-row { display: none; }
+            .product-row.expanded + .obs-expand-row { display: table-row; }
+        }
+        @media (min-width: 768px) {
+            .obs-expand-row { display: none !important; }
+        }
+    </style>
+    <link rel="icon" href="assets/favicon-16.png" sizes="16x16" type="image/png">
+    <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="icon" href="assets/favicon-48.png" sizes="48x48" type="image/png">
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <link rel="manifest" href="assets/manifest.webmanifest">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Presentes">
+    <title>Lista de Presentes</title>
+</head>
+
+<body
+    onload="buildProductsTable('productsTable', giftProducts); buildProductsTable('productsTable2', pcBuildProducts); updateThemeToggleLabel();"
+    class="container-fluid">
+    <nav class="navbar navbar-expand-md mb-3">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1 d-flex align-items-center gap-2">
+                <img src="assets/icon.svg" alt="Logo" width="32" height="32">
+                Gifted Wishlist
+            </span>
+            <button id="themeToggle" class="btn btn-outline-secondary" onclick="toggleTheme()">🌙 Dark</button>
+        </div>
+    </nav>
+    <ul class="nav nav-tabs mb-3" id="listTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="gifts-tab" data-bs-toggle="tab" data-bs-target="#gifts-pane" type="button" role="tab" aria-controls="gifts-pane" aria-selected="true">Presentes</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="pc-tab" data-bs-toggle="tab" data-bs-target="#pc-pane" type="button" role="tab" aria-controls="pc-pane" aria-selected="false">Peças do PC</button>
+        </li>
+    </ul>
+    <div class="tab-content" id="listTabsContent">
+        <div class="tab-pane fade show active" id="gifts-pane" role="tabpanel" aria-labelledby="gifts-tab" tabindex="0">
+            <table class="table table-bordered" id="productsTable" style="font-size: 1em;">
+                <thead>
+                    <tr>
+                        <th>Descrição</th>
+                        <th>Link</th>
+                        <th>Valor</th>
+                        <th>Impostos</th>
+                        <th>Total</th>
+                        <th class="col-obs">Observações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+        <div class="tab-pane fade" id="pc-pane" role="tabpanel" aria-labelledby="pc-tab" tabindex="0">
+            <table class="table table-bordered" id="productsTable2" style="font-size: 1em;">
+                <thead>
+                    <tr>
+                        <th>Descrição</th>
+                        <th>Valor</th>
+                        <th>Impostos</th>
+                        <th>Total</th>
+                        <th class="col-obs">Observações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+    <script>
+        function toggleTheme() {
+            const html = document.documentElement;
+            const current = html.getAttribute('data-bs-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-bs-theme', next);
+            localStorage.setItem('theme', next);
+            updateThemeToggleLabel();
+        }
+
+        function updateThemeToggleLabel() {
+            const current = document.documentElement.getAttribute('data-bs-theme');
+            const btn = document.getElementById('themeToggle');
+            if (btn) {
+                btn.textContent = current === 'dark' ? '☀️ Light' : '🌙 Dark';
+            }
+        }
+
+        const giftProducts = [
+            {
+                desc: "Anbernic rg35xx",
+                link: "https://pt.aliexpress.com/item/1005008300884395.html?spm=a2g0o.productlist.main.9.6cc99owx9owxQB&algo_pvid=e3f34418-472a-4f4a-8f71-46d47dd890d1&pdp_ext_f=%7B%22order%22%3A%2271%22%2C%22eval%22%3A%221%22%2C%22fromPage%22%3A%22search%22%7D&utparam-url=scene%3Asearch%7Cquery_from%3A%7Cx_object_id%3A1005008300884395%7C_p_origin_prod%3A",
+                link_desc: "Link 1",
+                price: 272.50,
+                taxes: 0,
+                obs: "Todos joguinhos de criança: Game Boy, Game Boy Advance, Super Nintendo, Nintendinho, alguns de Playstation 1"
+            },
+            {
+                desc: "Case 8BitDo para Ultimate 2.4GHz",
+                link: "https://pt.aliexpress.com/item/1005007316527826.html?spm=a2g0o.detail.pcDetailTopMoreOtherSeller.2.c7c0nObbnObbxH&gps-id=pcDetailTopMoreOtherSeller&scm=1007.40196.366991.0&scm_id=1007.40196.366991.0&scm-url=1007.40196.366991.0&pvid=d6868205-16c8-41d6-854a-76b685fb5737&_t=gps-id:pcDetailTopMoreOtherSeller,scm-url:1007.40196.366991.0,pvid:d6868205-16c8-41d6-854a-76b685fb5737,tpp_buckets:668%232846%238109%231935&utparam-url=scene%3ApcDetailTopMoreOtherSeller%7Cquery_from%3A",
+                link_desc: "Link 1",
+                price: 102.99,
+                taxes: 21.15,
+                obs: "Essa loja é relativamente nova e tem apenas 8 vendas desse case"
+            },
+            {
+                desc: "Case 8BitDo para Ultimate 2.4GHz",
+                link: "https://pt.aliexpress.com/item/1005006593130734.html?spm=a2g0o.detail.pcDetailTopMoreOtherSeller.4.7473nImrnImrxX&gps-id=pcDetailTopMoreOtherSeller&scm=1007.40196.366991.0&scm_id=1007.40196.366991.0&scm-url=1007.40196.366991.0&pvid=5232b6df-37ec-4649-9f11-50d5aff34367&_t=gps-id:pcDetailTopMoreOtherSeller,scm-url:1007.40196.366991.0,pvid:5232b6df-37ec-4649-9f11-50d5aff34367,tpp_buckets:668%232846%238111%231996&utparam-url=scene%3ApcDetailTopMoreOtherSeller%7Cquery_from%3A",
+                link_desc: "Link 2",
+                price: 92.58,
+                taxes: 34.44,
+                obs: "Essa loja é bem antiga e tem mais vendas, mas é mais caro também"
+            },
+        ];
+
+        const pcBuildProducts = [
+            {
+                desc: "Case Lian Li A3-mATX",
+                price: 699,
+                taxes: 0,
+                obs: "26.3L, 415mm GPU, 200mm PSU, 165mm CPU cooler max (top pick)"
+            },
+            {
+                desc: "Case ASUS Prime AP201",
+                price: 0,
+                taxes: 0,
+                obs: "33L, 338mm GPU, 180mm PSU, 170mm CPU cooler max"
+            },
+            {
+                desc: "Case Cooler Master NR400",
+                price: 0,
+                taxes: 0,
+                obs: "~29L, 346mm GPU, 180mm PSU, 170mm CPU cooler max"
+            },
+            {
+                desc: "Motherboard Gigabyte B550M AORUS Elite AX",
+                price: 0,
+                taxes: 0,
+                obs: "WiFi 6E, Bluetooth 5.3, dual M.2 Gen 4, adequate VRM for 5800X3D gaming (top pick). Replaces B450M Steel Legend"
+            },
+            {
+                desc: "Motherboard ASUS TUF Gaming B550M-Plus WiFi",
+                price: 0,
+                taxes: 0,
+                obs: "Solid alternative, mature BIOS, 2.5GbE"
+            },
+            {
+                desc: "Motherboard ASRock B550M Steel Legend",
+                price: 0,
+                taxes: 0,
+                obs: "Budget pick, PCIe 4.0, USB 3.2 Gen 2"
+            },
+            {
+                desc: "CPU AMD Ryzen 7 5800X3D",
+                price: 0,
+                taxes: 0,
+                obs: "Best AM4 gaming CPU, 3D V-Cache, stays on AM4 (top pick). Replaces R7 3800X"
+            },
+            {
+                desc: "CPU AMD Ryzen 9 5900X",
+                price: 0,
+                taxes: 0,
+                obs: "12 cores, better multitasking, stronger in productivity"
+            },
+            {
+                desc: "CPU AMD Ryzen 5 5600X",
+                price: 0,
+                taxes: 0,
+                obs: "Budget option, excellent gaming, lower TDP, cheaper to pair"
+            },
+            {
+                desc: "GPU AMD RX 9070 XT",
+                price: 0,
+                taxes: 0,
+                obs: "RDNA 4, 304W TDP, 16GB GDDR6 (top pick). Verifique o comprimento do AIB. Replaces ROG Strix 3070"
+            },
+            {
+                desc: "GPU NVIDIA RTX 5070",
+                price: 0,
+                taxes: 0,
+                obs: "NVIDIA equivalent tier, verifique o comprimento do AIB"
+            },
+            {
+                desc: "GPU AMD RX 9070",
+                price: 0,
+                taxes: 0,
+                obs: "Non-XT, ~220W TDP, ~15% slower, easier on PSU headroom"
+            },
+            {
+                desc: "PSU Cooler Master MWE Gold 850 V3",
+                price: 0,
+                taxes: 0,
+                obs: "160mm, ATX 3.1, 80+ Gold, 10yr warranty (top pick). Replaces Corsair 650M"
+            },
+            {
+                desc: "PSU Corsair RM850x (2024)",
+                price: 0,
+                taxes: 0,
+                obs: "160mm, ATX 3.1, 80+ Gold, premium electrical quality"
+            },
+            {
+                desc: "PSU Corsair RM750x (2024)",
+                price: 0,
+                taxes: 0,
+                obs: "160mm, ATX 3.1, 80+ Gold, minimum viable wattage for this build"
+            },
+            {
+                desc: "Cooler DeepCool AK400",
+                price: 0,
+                taxes: 0,
+                obs: "155mm, 220W rated, quietest of the three, best value (top pick). Replaces Wraith Prism"
+            },
+            {
+                desc: "Cooler Cooler Master Hyper 212 Black Edition",
+                price: 0,
+                taxes: 0,
+                obs: "~158mm, most widely available in Brazil"
+            },
+            {
+                desc: "Cooler DeepCool AK620",
+                price: 0,
+                taxes: 0,
+                obs: "160mm, dual tower, quietest under sustained load, step-up pick"
+            },
+            {
+                desc: "RAM Corsair Vengeance LPX DDR4-3600 CL16 (32GB)",
+                price: 0,
+                taxes: 0,
+                obs: "Model CMK32GX4M2D3600C16, low profile (top pick). 2x16GB sweet spot for 5800X3D"
+            },
+            {
+                desc: "RAM Kingston Fury Beast DDR4-3600 CL16 (32GB)",
+                price: 0,
+                taxes: 0,
+                obs: "Model KF436C16BBK2/32, CONFIRME CL16 (não CL18)"
+            },
+            {
+                desc: "RAM XPG Gammix D30 DDR4-3200 CL16 (32GB)",
+                price: 0,
+                taxes: 0,
+                obs: "Budget fallback, modest real-world difference for gaming"
+            },
+            {
+                desc: "NVMe WD Blue SN580 4TB (Games)",
+                price: 0,
+                taxes: 0,
+                obs: "TLC, Gen 4, best value at max capacity (top pick)"
+            },
+            {
+                desc: "NVMe WD Blue SN580 2TB (Games)",
+                price: 0,
+                taxes: 0,
+                obs: "TLC, Gen 4, if 4TB is over budget"
+            },
+            {
+                desc: "NVMe Samsung 990 Evo Plus 2TB (Games)",
+                price: 0,
+                taxes: 0,
+                obs: "TLC, Gen 4/5 hybrid, strong random I/O, Samsung reliability"
+            },
+            {
+                desc: "NVMe Samsung 990 Pro 500GB (OS)",
+                price: 0,
+                taxes: 0,
+                obs: "TLC, Gen 4, best random I/O for OS responsiveness (top pick)"
+            },
+            {
+                desc: "NVMe WD Black SN850X 500GB (OS)",
+                price: 0,
+                taxes: 0,
+                obs: "TLC, Gen 4, top-tier performance, often same price as 990 Pro"
+            },
+            {
+                desc: "NVMe WD Blue SN580 500GB (OS)",
+                price: 0,
+                taxes: 0,
+                obs: "TLC, Gen 4, best value if premium drives are over budget"
+            },
+        ];
+
+        function buildProductsTable(tableId, products) {
+            const tableRef = document.getElementById(tableId).getElementsByTagName('tbody')[0];
+            products.forEach(element => {
+                let total = (element.price + element.taxes).toFixed(2);
+                const linkCell = element.link
+                    ? `<td><a href="${element.link}" target="_blank" rel="noopener noreferrer">${element.link_desc}</a></td>`
+                    : '';
+                const row = tableRef.insertRow();
+                row.className = 'product-row';
+                row.innerHTML = `
+                    <td>${element.desc}</td>
+                    ${linkCell}
+                    <td>R$ ${element.price}</td>
+                    <td>R$ ${element.taxes}</td>
+                    <td>R$ ${total}</td>
+                    <td class="col-obs">${element.obs}</td>`;
+                row.addEventListener('click', (e) => {
+                    if (e.target.closest('a')) return;
+                    row.classList.toggle('expanded');
+                });
+                const expandRow = tableRef.insertRow();
+                expandRow.className = 'obs-expand-row';
+                const expandCell = expandRow.insertCell();
+                expandCell.colSpan = row.cells.length;
+                expandCell.innerHTML = element.obs;
+            });
+        }
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+    </script>
+</body>
+
+</html>
